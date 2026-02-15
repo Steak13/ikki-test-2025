@@ -1,0 +1,42 @@
+graph TB
+    subgraph Internet
+        Client[Client Web]
+    end
+
+    subgraph "Point d'entrée avec tracking & logs"
+        Gateway[API Gateway et/ou Load Balancer]
+    end
+
+    subgraph "Subnet Privé"
+        MS1[Microservice 1<br/>Container]
+        MS2[Microservice 2<br/>Container]
+
+        subgraph "Kubernetes Cluster HPA (autoscaling)"
+            Ingress[Ingress Controller<br/>NGINX]
+            MS3a[Microservice 3<br/>Container 1]
+            MS3b[Microservice 3<br/>Container 2]
+            MS3c[Microservice 3<br/>Container ...]
+            ClusterIp[Service ClusterIP<br/>Load Balance interne]
+        end
+    end
+
+    Client -->| HTTPS | Gateway
+    Gateway --> Ingress
+    Ingress --> MS3a
+    Ingress --> MS3b
+    Ingress --> MS3c
+    ClusterIp --> MS3a
+    ClusterIp --> MS3b
+    ClusterIp --> MS3c
+    ClusterIp --> MS1
+    ClusterIp --> MS2
+
+    style Gateway fill:#81c995,color:#333
+    style Client fill:#f28b82,color:#333
+    style MS1 fill:#aecbfa,color:#333
+    style MS2 fill:#aecbfa,color:#333
+    style MS3a fill:#a7c7e7,color:#333
+    style MS3b fill:#a7c7e7,color:#333
+    style MS3c fill:#a7c7e7,color:#333
+    style Ingress fill:#fdd663,color:#333
+    style ClusterIp fill:#fcb97d,color:#333
